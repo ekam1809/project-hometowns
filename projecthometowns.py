@@ -14,6 +14,10 @@ FILES = {
     'attractions': 'Attractions_20260217.geojson'
 }
 
+# Urban Core Bounding Box [Min Lon, Min Lat, Max Lon, Max Lat]
+# Focuses on University, Strathcona, Oliver, and Downtown
+SUBSET_BBOX = [-113.545, 53.510, -113.475, 53.555]
+
 def process_master_data():
     try:
         print("1. Loading and projecting datasets...")
@@ -80,7 +84,22 @@ def process_master_data():
         with open("PROJECT_HOMETOWNS_FULL.geojson", 'w') as f:
             json.dump({"type": "FeatureCollection", "features": full_features}, f)
 
-        print("\nSUCCESS: Generated 'PROJECT_HOMETOWNS_FULL.geojson'.")
+        # --- EXPORT 2: URBAN CORE SUBSET ---
+        mask = (gdf_full.geometry.x >= SUBSET_BBOX[0]) & (gdf_full.geometry.x <= SUBSET_BBOX[2]) & \
+               (gdf_full.geometry.y >= SUBSET_BBOX[1]) & (gdf_full.geometry.y <= SUBSET_BBOX[3])
+        gdf_subset = gdf_full[mask]
+        
+        subset_features = []
+        for _, row in gdf_subset.iterrows():
+            subset_features.append({
+                "type": "Feature",
+                "geometry": {"type": "Point", "coordinates": [row.geometry.x, row.geometry.y]},
+                "properties": {"neighborhood": row['name_mixed'], "score": row['belonging_score'], "marker-color": "#ff4444" if row['belonging_score'] > 0.8 else "#333333"}
+            })
+        with open("PROJECT_HOMETOWNS_SUBSET.geojson", 'w') as f:
+            json.dump({"type": "FeatureCollection", "features": subset_features}, f)
+
+        print("\nSUCCESS: Generated 'PROJECT_HOMETOWNS_FULL.geojson' and 'PROJECT_HOMETOWNS_SUBSET.geojson'.")
 
     except Exception as e:
         print(f"Error: {e}")

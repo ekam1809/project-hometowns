@@ -27,6 +27,8 @@ the destination part of the score, since access to schools and food matters most
 ## Outputs
 
 - `output/PROJECT_HOMETOWNS_FULL.geojson`: every neighbourhood with its score and amenity counts
+- `output/PROJECT_HOMETOWNS_SUBSET.geojson`: the urban core (University, Strathcona, Oliver,
+  Downtown), with high scorers (> 0.8) marked for the map prototype
 - `output/PROJECT_HOMETOWNS_FINAL.geojson`: the earlier full-city run used in the pitch, which also
   counted recreation facilities
 
